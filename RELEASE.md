@@ -23,7 +23,7 @@ The key alias is `upload`.
 3. Enter the release version (for example `1.0.0`).
 4. Keep **Publish a GitHub Release** enabled to publish the APK after the build passes.
 
-The workflow runs `testReleaseUnitTest` and `assembleRelease`, verifies the APK signature, uploads the APK and SHA-256 checksum as an Actions artifact, and optionally publishes a GitHub Release.
+The workflow runs `assembleRelease` and `testDebugUnitTest` (AGP 9 tidak lagi membuat task `testReleaseUnitTest`), verifies the APK signature, uploads the APK and SHA-256 checksum as an Actions artifact, and optionally publishes a GitHub Release.
 
 ## Important
 
