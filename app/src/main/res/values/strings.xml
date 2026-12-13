@@ -36,6 +36,8 @@
 
     <!-- Notification -->
     <string name="notif_channel_name">Realtime Speed Monitor</string>
+    <string name="notif_channel_name_min">Speed Monitor (no status bar icon)</string>
+    <string name="notif_channel_desc_min">Keeps the speed notification in the notification shade only, without a status bar icon. Used when the status bar indicator is enabled.</string>
     <string name="notif_channel_desc">Shows live internet download and upload speed in the status bar and notification shade.</string>
     <string name="notif_action_open">Open</string>
     <string name="notif_action_stop">Stop</string>
