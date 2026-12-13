@@ -36,6 +36,8 @@
 
     <!-- Notification -->
     <string name="notif_channel_name">Pemantau Kecepatan Realtime</string>
+    <string name="notif_channel_name_min">Pemantau Kecepatan (tanpa ikon status bar)</string>
+    <string name="notif_channel_desc_min">Notifikasi kecepatan hanya di tarikan atas, tanpa ikon di status bar. Dipakai saat indikator status bar aktif.</string>
     <string name="notif_channel_desc">Menampilkan kecepatan download dan upload internet secara realtime.</string>
     <string name="notif_action_open">Buka</string>
     <string name="notif_action_stop">Hentikan</string>
