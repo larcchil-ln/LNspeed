@@ -41,24 +41,48 @@ jobs:
       - name: Restore Android signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
             echo "::error::Repository secrets KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD must be configured before building a signed release."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/LNSpeed-upload-key.jks"
-          chmod 600 "$RUNNER_TEMP/LNSpeed-upload-key.jks"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/LNSpeed-upload-key.jks" >> "$GITHUB_ENV"
+
+          # Buang spasi / enter / carriage-return yang sering ikut tertempel di secrets.
+          STORE_PW="$(printf '%s' "$SECRET_STORE_PASSWORD" | tr -d '\r\n')"
+          KEY_PW="$(printf '%s' "$SECRET_KEY_PASSWORD" | tr -d '\r\n')"
+          KS="$RUNNER_TEMP/LNSpeed-upload-key.jks"
+
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KS"
+          chmod 600 "$KS"
+          echo "Ukuran keystore: $(wc -c < "$KS") bytes"
+
+          # Diagnosa: cek keystore bisa dibuka dan alias "upload" ada.
+          if ! keytool -list -keystore "$KS" -storepass "$STORE_PW" > "$RUNNER_TEMP/ks-list.txt" 2>&1; then
+            echo "::error::Keystore tidak bisa dibuka. Penyebab: secret STORE_PASSWORD salah, atau KEYSTORE_BASE64 rusak/bukan file .jks yang benar."
+            exit 1
+          fi
+          if ! grep -q "^upload," "$RUNNER_TEMP/ks-list.txt"; then
+            echo "::error::Alias 'upload' tidak ada di keystore. Alias yang ada:"
+            grep -E "^[^,]+, .*(PrivateKeyEntry|trustedCertEntry)" "$RUNNER_TEMP/ks-list.txt" | cut -d, -f1 || true
+            exit 1
+          fi
+          if ! keytool -keypasswd -keystore "$KS" -storepass "$STORE_PW" -alias upload \
+               -keypass "$KEY_PW" -new "$KEY_PW" > /dev/null 2>&1; then
+            echo "::error::Secret KEY_PASSWORD salah untuk alias 'upload'."
+            exit 1
+          fi
+          echo "Keystore OK."
+
+          echo "KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PW" >> "$GITHUB_ENV"
 
       # AGP 9 hanya membuat task unit test untuk build type "debug",
       # jadi testReleaseUnitTest tidak ada lagi. Pakai testDebugUnitTest.
       - name: Build release APK
-        env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean assembleRelease --stacktrace
