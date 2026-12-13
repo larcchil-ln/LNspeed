@@ -113,7 +113,7 @@ fun SettingsScreen(
     }
   }
 
-  val accentColor = Color(prefs.indicatorColorInt)
+  val accentColor = MaterialTheme.colorScheme.primary
 
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
@@ -238,32 +238,51 @@ fun SettingsScreen(
             )
           }
           Spacer(modifier = Modifier.height(12.dp))
-          Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
             IndicatorColorOption.entries.forEach { option ->
               val selected = prefs.indicatorColorInt == option.colorInt
-              Box(
-                modifier =
-                  Modifier.size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color(option.colorInt))
-                    .border(
-                      width = if (selected) 2.5.dp else 1.dp,
-                      color =
-                        if (selected) MaterialTheme.colorScheme.onBackground
-                        else MaterialTheme.colorScheme.outline,
-                      shape = CircleShape,
+              if (option == IndicatorColorOption.SYSTEM_AUTO) {
+                FilterChip(
+                  selected = selected,
+                  onClick = { onSelectColor(option.colorInt) },
+                  label = { Text("System Bar") },
+                  modifier = Modifier.testTag("color_option_${option.name.lowercase()}"),
+                  colors =
+                    FilterChipDefaults.filterChipColors(
+                      selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                      selectedLabelColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+              } else {
+                Box(
+                  modifier =
+                    Modifier.size(36.dp)
+                      .clip(CircleShape)
+                      .background(Color(option.colorInt))
+                      .border(
+                        width = if (selected) 2.5.dp else 1.dp,
+                        color =
+                          if (selected) MaterialTheme.colorScheme.onBackground
+                          else MaterialTheme.colorScheme.outline,
+                        shape = CircleShape,
+                      )
+                      .clickable { onSelectColor(option.colorInt) }
+                      .testTag("color_option_${option.name.lowercase()}"),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  if (selected) {
+                    Icon(
+                      imageVector = Icons.Outlined.Check,
+                      contentDescription = option.label,
+                      tint =
+                        if (option == IndicatorColorOption.DARK_CHARCOAL) Color.White
+                        else Color(0xFF0D1012),
+                      modifier = Modifier.size(18.dp),
                     )
-                    .clickable { onSelectColor(option.colorInt) }
-                    .testTag("color_option_${option.name.lowercase()}"),
-                contentAlignment = Alignment.Center,
-              ) {
-                if (selected) {
-                  Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = option.label,
-                    tint = Color(0xFF0D1012),
-                    modifier = Modifier.size(18.dp),
-                  )
+                  }
                 }
               }
             }

@@ -55,7 +55,8 @@ class SpeedNotificationHelper(private val context: Context) {
     unitPref: SpeedUnitPreference,
     indicatorColorInt: Int,
   ): Notification {
-    val totalFormatted = SpeedFormatter.formatSpeed(totalBytesPerSec, unitPref).fullText
+    val totalSpeed = SpeedFormatter.formatSpeed(totalBytesPerSec, unitPref)
+    val totalFormatted = totalSpeed.fullText
     val downFormatted = SpeedFormatter.formatSpeed(downloadBytesPerSec, unitPref).fullText
     val upFormatted = SpeedFormatter.formatSpeed(uploadBytesPerSec, unitPref).fullText
 
@@ -68,18 +69,25 @@ class SpeedNotificationHelper(private val context: Context) {
         ConnectionType.OFFLINE -> context.getString(R.string.status_offline)
       }
 
-    // A. Collapsed RemoteViews: "LNSpeed     1.42 MB/s"
+    // Dynamic status bar speed icon: automatically tinted by Android SystemUI
+    // to match the exact color of the system clock, Wi-Fi, and battery icons.
+    val statusBarSpeedIcon = SpeedBitmapIconFactory.createSpeedIcon(totalSpeed)
+
+    // A. Collapsed RemoteViews: single combined speed indicator ("1.42 MB/s   Wi-Fi")
+    // System DecoratedCustomViewStyle already renders "[icon] LNSpeed" above it.
     val collapsedViews =
       RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
-        setTextViewText(R.id.notif_collapsed_title, context.getString(R.string.app_name))
         setTextViewText(R.id.notif_collapsed_speed, totalFormatted)
-        setTextColor(R.id.notif_collapsed_speed, indicatorColorInt)
+        setTextViewText(R.id.notif_collapsed_network, networkLabel)
+        if (indicatorColorInt != 0) {
+          setTextColor(R.id.notif_collapsed_speed, indicatorColorInt)
+        }
       }
 
-    // B. Expanded RemoteViews: "LNSpeed" + "Down: 1.20 MB/s     Up: 0.22 MB/s"
+    // B. Expanded RemoteViews: total speed + "Down: 1.20 MB/s   Up: 0.22 MB/s"
     val expandedViews =
       RemoteViews(context.packageName, R.layout.notification_expanded).apply {
-        setTextViewText(R.id.notif_expanded_title, context.getString(R.string.app_name))
+        setTextViewText(R.id.notif_expanded_speed, totalFormatted)
         setTextViewText(R.id.notif_expanded_network, networkLabel)
         setTextViewText(
           R.id.notif_expanded_down,
@@ -89,6 +97,9 @@ class SpeedNotificationHelper(private val context: Context) {
           R.id.notif_expanded_up,
           "${context.getString(R.string.upload_label)}: $upFormatted",
         )
+        if (indicatorColorInt != 0) {
+          setTextColor(R.id.notif_expanded_speed, indicatorColorInt)
+        }
       }
 
     val openIntent =
@@ -116,7 +127,7 @@ class SpeedNotificationHelper(private val context: Context) {
       )
 
     return NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(R.drawable.ic_stat_speed)
+      .setSmallIcon(statusBarSpeedIcon)
       .setContentTitle(context.getString(R.string.app_name))
       .setContentText(totalFormatted)
       .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -125,6 +136,7 @@ class SpeedNotificationHelper(private val context: Context) {
       .setContentIntent(openPendingIntent)
       .addAction(0, context.getString(R.string.notif_action_open), openPendingIntent)
       .addAction(0, context.getString(R.string.notif_action_stop), stopPendingIntent)
+      .setShowWhen(false)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)

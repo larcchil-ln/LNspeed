@@ -1,7 +1,9 @@
 package com.example.service
 
 import android.annotation.SuppressLint
+import android.app.WallpaperManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -26,8 +28,6 @@ class StatusBarOverlayManager(
 ) {
   private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
-  private var statusBarView: LinearLayout? = null
-  private var statusBarDot: View? = null
   private var statusBarText: TextView? = null
   private var statusBarParams: WindowManager.LayoutParams? = null
 
@@ -65,20 +65,27 @@ class StatusBarOverlayManager(
 
   private fun showOrUpdateStatusBarIndicator(totalBytesPerSec: Double, prefs: UserPreferences) {
     val speedStr = SpeedFormatter.formatSpeed(totalBytesPerSec, prefs.speedUnit).fullText
-    if (statusBarView == null) {
+    if (statusBarText == null) {
       createStatusBarView(prefs)
     }
-    statusBarDot?.background = makeDotDrawable(prefs.indicatorColorInt)
+    val resolvedColor = resolveSystemBarColor(prefs.indicatorColorInt)
+    val isLightText = Color.luminance(resolvedColor) > 0.5f
+
     statusBarText?.apply {
       text = speedStr
-      setTextColor(prefs.indicatorColorInt)
+      setTextColor(resolvedColor)
+      if (isLightText) {
+        setShadowLayer(2f, 0f, 1f, 0x88000000.toInt())
+      } else {
+        setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+      }
     }
     statusBarParams?.let { params ->
       val desiredX = computeStatusBarXOffsetPx(prefs.statusBarOffsetDp)
       if (params.x != desiredX) {
         params.x = desiredX
         try {
-          windowManager.updateViewLayout(statusBarView, params)
+          windowManager.updateViewLayout(statusBarText, params)
         } catch (_: Exception) {}
       }
     }
@@ -86,49 +93,22 @@ class StatusBarOverlayManager(
 
   private fun createStatusBarView(prefs: UserPreferences) {
     val density = context.resources.displayMetrics.density
-    val container =
-      LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(
-          (6 * density).roundToInt(),
-          (2 * density).roundToInt(),
-          (6 * density).roundToInt(),
-          (2 * density).roundToInt(),
-        )
-        background =
-          GradientDrawable().apply {
-            setColor(0xB80D1012.toInt())
-            cornerRadius = 10 * density
-          }
-      }
+    val resolvedColor = resolveSystemBarColor(prefs.indicatorColorInt)
 
-    val dotSize = (5 * density).roundToInt()
-    val dot =
-      View(context).apply {
-        layoutParams =
-          LinearLayout.LayoutParams(dotSize, dotSize).apply {
-            marginEnd = (4 * density).roundToInt()
-          }
-        background = makeDotDrawable(prefs.indicatorColorInt)
-      }
-
+    // Clean text-only speed indicator matching Android status bar typography (no box/dot)
     val textView =
       TextView(context).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         fontFeatureSettings = "tnum"
-        setTextColor(prefs.indicatorColorInt)
+        setTextColor(resolvedColor)
         maxLines = 1
-        setShadowLayer(2f, 0f, 1f, 0xCC000000.toInt())
+        setPadding((2 * density).roundToInt(), 0, (2 * density).roundToInt(), 0)
       }
 
-    container.addView(dot)
-    container.addView(textView)
-
     val statusBarHeight = getStatusBarHeightPx()
-    val pillHeight = (20 * density).roundToInt()
-    val topY = ((statusBarHeight - pillHeight) / 2).coerceAtLeast((4 * density).roundToInt())
+    val textHeight = (18 * density).roundToInt()
+    val topY = ((statusBarHeight - textHeight) / 2).coerceAtLeast((4 * density).roundToInt())
 
     val type =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -155,14 +135,39 @@ class StatusBarOverlayManager(
         }
 
     try {
-      windowManager.addView(container, params)
-      statusBarView = container
-      statusBarDot = dot
+      windowManager.addView(textView, params)
       statusBarText = textView
       statusBarParams = params
     } catch (_: Exception) {
-      statusBarView = null
+      statusBarText = null
     }
+  }
+
+  private fun resolveSystemBarColor(configuredColorInt: Int): Int {
+    if (configuredColorInt != 0) return configuredColorInt
+    val nightMode =
+      context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    if (nightMode == Configuration.UI_MODE_NIGHT_YES) {
+      return 0xF2FFFFFF.toInt()
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+      try {
+        val wpColors =
+          WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+        if (wpColors != null) {
+          val supportsDarkText =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+              (wpColors.colorHints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0
+            } else {
+              wpColors.primaryColor.luminance() > 0.65f
+            }
+          if (supportsDarkText) {
+            return 0xDE121417.toInt()
+          }
+        }
+      } catch (_: Exception) {}
+    }
+    return 0xF2FFFFFF.toInt()
   }
 
   @SuppressLint("ClickableViewAccessibility")
@@ -180,7 +185,8 @@ class StatusBarOverlayManager(
       createFloatingView(prefs)
     }
 
-    floatingDot?.background = makeDotDrawable(prefs.indicatorColorInt)
+    val dotColor = if (prefs.indicatorColorInt != 0) prefs.indicatorColorInt else 0xFF10B981.toInt()
+    floatingDot?.background = makeDotDrawable(dotColor)
     floatingText?.apply {
       text = "$totalStr  ↓$downStr  ↑$upStr"
       setTextColor(Color.parseColor("#F3F5F7"))
@@ -190,6 +196,7 @@ class StatusBarOverlayManager(
   @SuppressLint("ClickableViewAccessibility")
   private fun createFloatingView(prefs: UserPreferences) {
     val density = context.resources.displayMetrics.density
+    val dotColor = if (prefs.indicatorColorInt != 0) prefs.indicatorColorInt else 0xFF10B981.toInt()
     val container =
       LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -216,7 +223,7 @@ class StatusBarOverlayManager(
           LinearLayout.LayoutParams(dotSize, dotSize).apply {
             marginEnd = (6 * density).roundToInt()
           }
-        background = makeDotDrawable(prefs.indicatorColorInt)
+        background = makeDotDrawable(dotColor)
       }
 
     val textView =
@@ -300,8 +307,7 @@ class StatusBarOverlayManager(
 
   private fun computeStatusBarXOffsetPx(userOffsetDp: Int): Int {
     val density = context.resources.displayMetrics.density
-    // Default position: right next to the Android status bar clock (~66dp from start)
-    var basePx = (68 * density).roundToInt()
+    var basePx = (64 * density).roundToInt()
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       try {
@@ -315,11 +321,10 @@ class StatusBarOverlayManager(
               rect.top < getStatusBarHeightPx() && rect.left < screenWidth / 3
             }
           if (leftRect != null) {
-            // Avoid overlapping a left punch-hole camera cutout
             basePx = maxOf(basePx, leftRect.right + (8 * density).roundToInt())
           }
           if (cutout.left > 0) {
-            basePx = maxOf(basePx, cutout.left + (64 * density).roundToInt())
+            basePx = maxOf(basePx, cutout.left + (60 * density).roundToInt())
           }
         }
       } catch (_: Exception) {}
@@ -345,13 +350,11 @@ class StatusBarOverlayManager(
   }
 
   fun removeStatusBarIndicator() {
-    statusBarView?.let {
+    statusBarText?.let {
       try {
         windowManager.removeView(it)
       } catch (_: Exception) {}
     }
-    statusBarView = null
-    statusBarDot = null
     statusBarText = null
     statusBarParams = null
   }

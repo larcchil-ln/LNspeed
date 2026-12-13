@@ -86,7 +86,7 @@ class ExampleRobolectricTest {
         totalBytesPerSec = 1_488_977.0,
         connectionType = ConnectionType.WIFI,
         unitPref = SpeedUnitPreference.AUTO,
-        indicatorColorInt = IndicatorColorOption.EMERALD.colorInt,
+        indicatorColorInt = IndicatorColorOption.SYSTEM_AUTO.colorInt,
       )
     assertNotNull(notification.contentView)
     assertNotNull(notification.bigContentView)

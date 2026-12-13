@@ -18,11 +18,11 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 data class UserPreferences(
   val monitoringEnabled: Boolean = true,
-  val statusBarIndicatorEnabled: Boolean = true,
+  val statusBarIndicatorEnabled: Boolean = false,
   val ongoingNotificationEnabled: Boolean = true,
   val floatingOverlayEnabled: Boolean = false,
   val speedUnit: SpeedUnitPreference = SpeedUnitPreference.AUTO,
-  val indicatorColorInt: Int = IndicatorColorOption.EMERALD.colorInt,
+  val indicatorColorInt: Int = IndicatorColorOption.SYSTEM_AUTO.colorInt,
   val updateIntervalMs: Long = 1000L,
   val batterySaverEnabled: Boolean = false,
   val autoStartOnBoot: Boolean = true,
@@ -56,11 +56,11 @@ class PreferencesRepository(private val context: Context) {
           .getOrDefault(SpeedUnitPreference.AUTO)
       UserPreferences(
         monitoringEnabled = prefs[Keys.MONITORING_ENABLED] ?: true,
-        statusBarIndicatorEnabled = prefs[Keys.STATUS_BAR_ENABLED] ?: true,
+        statusBarIndicatorEnabled = prefs[Keys.STATUS_BAR_ENABLED] ?: false,
         ongoingNotificationEnabled = prefs[Keys.ONGOING_NOTIFICATION] ?: true,
         floatingOverlayEnabled = prefs[Keys.FLOATING_OVERLAY] ?: false,
         speedUnit = unit,
-        indicatorColorInt = prefs[Keys.INDICATOR_COLOR] ?: IndicatorColorOption.EMERALD.colorInt,
+        indicatorColorInt = prefs[Keys.INDICATOR_COLOR] ?: IndicatorColorOption.SYSTEM_AUTO.colorInt,
         updateIntervalMs = prefs[Keys.UPDATE_INTERVAL_MS] ?: 1000L,
         batterySaverEnabled = prefs[Keys.BATTERY_SAVER] ?: false,
         autoStartOnBoot = prefs[Keys.AUTO_START_BOOT] ?: true,

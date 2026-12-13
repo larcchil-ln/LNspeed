@@ -123,7 +123,7 @@ fun DashboardScreen(
       if (granted) onResumePermissionsRefresh()
     }
 
-  val accentColor = Color(uiState.prefs.indicatorColorInt)
+  val accentColor = MaterialTheme.colorScheme.primary
   val isMonitoring = uiState.prefs.monitoringEnabled
   val totalFormatted =
     SpeedFormatter.formatSpeed(uiState.traffic.totalBytesPerSec, uiState.prefs.speedUnit)

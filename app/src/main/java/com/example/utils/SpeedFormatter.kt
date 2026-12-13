@@ -13,10 +13,10 @@ enum class SpeedUnitPreference(val label: String) {
 }
 
 enum class IndicatorColorOption(val label: String, val colorInt: Int) {
-  EMERALD("Emerald Green", 0xFF10B981.toInt()),
-  CRISP_WHITE("Crisp White", 0xFFF3F5F7.toInt()),
-  CYAN("Cyan", 0xFF06B6D4.toInt()),
-  AMBER("Amber", 0xFFF59E0B.toInt()),
+  SYSTEM_AUTO("System Bar (Auto)", 0),
+  CRISP_WHITE("White", 0xFFF3F5F7.toInt()),
+  DARK_CHARCOAL("Dark", 0xFF1A1D21.toInt()),
+  EMERALD("Emerald", 0xFF10B981.toInt()),
 }
 
 data class FormattedSpeed(val value: String, val unit: String) {

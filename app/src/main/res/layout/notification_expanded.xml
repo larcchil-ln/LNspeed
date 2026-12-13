@@ -13,14 +13,15 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/notif_expanded_title"
+            android:id="@+id/notif_expanded_speed"
             style="@style/TextAppearance.Compat.Notification.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFeatureSettings="tnum"
             android:maxLines="1"
-            android:text="@string/app_name"
-            android:textSize="14sp" />
+            android:text="0 B/s"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/notif_expanded_network"
