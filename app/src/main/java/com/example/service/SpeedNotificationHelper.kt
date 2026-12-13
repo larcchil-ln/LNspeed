@@ -19,6 +19,8 @@ class SpeedNotificationHelper(private val context: Context) {
 
   companion object {
     const val CHANNEL_ID = "lnspeed_monitor_channel"
+    // Channel dengan importance MIN: notifikasi tetap ada di shade, tapi TANPA ikon di status bar.
+    const val CHANNEL_ID_MIN = "lnspeed_monitor_channel_min"
     const val NOTIFICATION_ID = 1001
   }
 
@@ -27,9 +29,8 @@ class SpeedNotificationHelper(private val context: Context) {
 
   fun ensureChannel() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val existing = notificationManager.getNotificationChannel(CHANNEL_ID)
-      if (existing == null) {
-        val channel =
+      if (notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
+        notificationManager.createNotificationChannel(
           NotificationChannel(
               CHANNEL_ID,
               context.getString(R.string.notif_channel_name),
@@ -42,7 +43,23 @@ class SpeedNotificationHelper(private val context: Context) {
               enableVibration(false)
               setSound(null, null)
             }
-        notificationManager.createNotificationChannel(channel)
+        )
+      }
+      if (notificationManager.getNotificationChannel(CHANNEL_ID_MIN) == null) {
+        notificationManager.createNotificationChannel(
+          NotificationChannel(
+              CHANNEL_ID_MIN,
+              context.getString(R.string.notif_channel_name_min),
+              NotificationManager.IMPORTANCE_MIN,
+            )
+            .apply {
+              description = context.getString(R.string.notif_channel_desc_min)
+              setShowBadge(false)
+              enableLights(false)
+              enableVibration(false)
+              setSound(null, null)
+            }
+        )
       }
     }
   }
@@ -54,6 +71,7 @@ class SpeedNotificationHelper(private val context: Context) {
     connectionType: ConnectionType,
     unitPref: SpeedUnitPreference,
     indicatorColorInt: Int,
+    hideStatusBarIcon: Boolean = false,
   ): Notification {
     val totalSpeed = SpeedFormatter.formatSpeed(totalBytesPerSec, unitPref)
     val totalFormatted = totalSpeed.fullText
@@ -126,7 +144,13 @@ class SpeedNotificationHelper(private val context: Context) {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       )
 
-    return NotificationCompat.Builder(context, CHANNEL_ID)
+    return NotificationCompat.Builder(
+        context,
+        if (hideStatusBarIcon) CHANNEL_ID_MIN else CHANNEL_ID,
+      )
+      .setPriority(
+        if (hideStatusBarIcon) NotificationCompat.PRIORITY_MIN else NotificationCompat.PRIORITY_LOW
+      )
       .setSmallIcon(statusBarSpeedIcon)
       .setContentTitle(context.getString(R.string.app_name))
       .setContentText(totalFormatted)

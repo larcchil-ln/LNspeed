@@ -219,6 +219,8 @@ class SpeedMonitorService : Service() {
                 connectionType = conn,
                 unitPref = prefs.speedUnit,
                 indicatorColorInt = prefs.indicatorColorInt,
+                // Kalau overlay status bar aktif & izin ada, sembunyikan ikon notifikasi di status bar.
+                hideStatusBarIcon = prefs.statusBarIndicatorEnabled && overlayManager.canDrawOverlays(),
               )
             notificationHelper.notify(notif)
           }
