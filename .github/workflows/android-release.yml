@@ -1,0 +1,92 @@
+name: LNSpeed Android Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (example: 1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
+      publish_release:
+        description: "Publish a GitHub Release after a successful build"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lnspeed-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build signed APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore Android signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Repository secrets KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD must be configured before building a signed release."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/LNSpeed-upload-key.jks"
+          chmod 600 "$RUNNER_TEMP/LNSpeed-upload-key.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/LNSpeed-upload-key.jks" >> "$GITHUB_ENV"
+
+      - name: Run release tests and build APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon clean testReleaseUnitTest assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          mkdir -p release-output
+          cp "$APK" "release-output/LNSpeed-${{ inputs.version }}-release.apk"
+          sha256sum "release-output/LNSpeed-${{ inputs.version }}-release.apk" > release-output/SHA256SUMS.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LNSpeed-${{ inputs.version }}-release
+          path: release-output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: LNSpeed v${{ inputs.version }}
+          generate_release_notes: true
+          files: |
+            release-output/LNSpeed-${{ inputs.version }}-release.apk
+            release-output/SHA256SUMS.txt
