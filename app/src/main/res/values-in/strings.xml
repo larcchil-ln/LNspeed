@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">LNSpeed</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Beranda</string>
+    <string name="nav_speedtest">Speedtest</string>
+    <string name="nav_statistics">Statistik</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Monitoring & Status -->
+    <string name="status_active">Aktif</string>
+    <string name="status_paused">Dijeda</string>
+    <string name="status_offline">Offline</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_cellular">Seluler</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_vpn">VPN</string>
+    <string name="network_unknown">Tidak Terhubung</string>
+
+    <!-- Dashboard -->
+    <string name="total_speed_label">Kecepatan Total</string>
+    <string name="download_label">Down</string>
+    <string name="upload_label">Up</string>
+    <string name="run_speedtest">Mulai Speedtest</string>
+    <string name="usage_today">Hari Ini</string>
+    <string name="usage_month">Bulan Ini</string>
+    <string name="live_activity">Aktivitas Realtime</string>
+    <string name="monitoring_toggle_desc">Aktifkan atau jeda pemantauan kecepatan</string>
+
+    <!-- Permissions -->
+    <string name="perm_notification_title">Izinkan Notifikasi</string>
+    <string name="perm_notification_desc">Diperlukan agar pemantauan kecepatan tetap berjalan di background.</string>
+    <string name="perm_overlay_title">Indikator Status Bar</string>
+    <string name="perm_overlay_desc">Izinkan tampil di atas aplikasi lain untuk menampilkan kecepatan di samping jam.</string>
+    <string name="action_grant">Izinkan</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Pemantau Kecepatan Realtime</string>
+    <string name="notif_channel_desc">Menampilkan kecepatan download dan upload internet secara realtime.</string>
+    <string name="notif_action_open">Buka</string>
+    <string name="notif_action_stop">Hentikan</string>
+
+    <!-- Speedtest -->
+    <string name="speedtest_title">Speedtest</string>
+    <string name="speedtest_start">Mulai Uji</string>
+    <string name="speedtest_cancel">Batal</string>
+    <string name="speedtest_retry">Ulangi</string>
+    <string name="speedtest_ping">Ping</string>
+    <string name="speedtest_jitter">Jitter</string>
+    <string name="speedtest_download">Download</string>
+    <string name="speedtest_upload">Upload</string>
+    <string name="speedtest_quota">Kuota Terpakai</string>
+    <string name="speedtest_history">Riwayat Pengujian</string>
+    <string name="speedtest_phase_idle">Siap menguji</string>
+    <string name="speedtest_phase_connecting">Mendeteksi koneksi…</string>
+    <string name="speedtest_phase_latency">Mengukur ping &amp; jitter…</string>
+    <string name="speedtest_phase_download">Menguji download…</string>
+    <string name="speedtest_phase_upload">Menguji upload…</string>
+    <string name="speedtest_phase_done">Pengujian selesai</string>
+    <string name="speedtest_phase_error">Koneksi gagal</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistik</string>
+    <string name="stats_daily">Harian</string>
+    <string name="stats_weekly">Mingguan</string>
+    <string name="stats_monthly">Bulanan</string>
+    <string name="stats_total_usage">Total Penggunaan</string>
+    <string name="stats_activity_chart">Grafik Aktivitas</string>
+    <string name="stats_speedtest_history">Riwayat Speedtest</string>
+    <string name="stats_empty_usage">Belum ada data penggunaan tercatat.</string>
+    <string name="stats_empty_tests">Belum ada riwayat speedtest.</string>
+    <string name="stats_clear_history">Hapus</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_indicator">Indikator</string>
+    <string name="settings_status_bar">Indikator status bar</string>
+    <string name="settings_status_bar_desc">Tampilkan kecepatan gabungan di samping jam Android</string>
+    <string name="settings_ongoing_notif">Notifikasi permanen</string>
+    <string name="settings_ongoing_notif_desc">Jaga pemantauan tetap aktif di background</string>
+    <string name="settings_floating_overlay">Floating overlay</string>
+    <string name="settings_floating_overlay_desc">Widget kecepatan melayang yang dapat digeser</string>
+    <string name="settings_section_display">Tampilan</string>
+    <string name="settings_unit">Satuan kecepatan</string>
+    <string name="settings_color">Warna indikator</string>
+    <string name="settings_interval">Interval pembaruan</string>
+    <string name="settings_section_power">Daya &amp; Startup</string>
+    <string name="settings_battery_saver">Mode hemat baterai</string>
+    <string name="settings_battery_saver_desc">Jeda pemantauan saat layar mati dan perlambat interval</string>
+    <string name="settings_auto_start">Mulai otomatis saat menyala</string>
+    <string name="settings_auto_start_desc">Jalankan pemantauan otomatis setelah perangkat dinyalakan</string>
+    <string name="settings_battery_opt">Optimasi baterai</string>
+    <string name="settings_battery_opt_exempt">Tidak dibatasi (Disarankan)</string>
+    <string name="settings_battery_opt_restricted">Dibatasi sistem — ketuk untuk mengatur</string>
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_version">Versi aplikasi</string>
+</resources>

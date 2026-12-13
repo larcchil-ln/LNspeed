@@ -1,0 +1,6 @@
+{
+  "name": "LNSpeed",
+  "description": "Lightweight real-time Android internet speed indicator, status bar monitor, speedtest, and local data usage tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

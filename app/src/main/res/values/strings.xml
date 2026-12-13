@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">LNSpeed</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_speedtest">Speedtest</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Monitoring & Status -->
+    <string name="status_active">Active</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_offline">Offline</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_cellular">Cellular</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_vpn">VPN</string>
+    <string name="network_unknown">No Connection</string>
+
+    <!-- Dashboard -->
+    <string name="total_speed_label">Total Speed</string>
+    <string name="download_label">Down</string>
+    <string name="upload_label">Up</string>
+    <string name="run_speedtest">Run Speedtest</string>
+    <string name="usage_today">Today</string>
+    <string name="usage_month">This Month</string>
+    <string name="live_activity">Live Activity</string>
+    <string name="monitoring_toggle_desc">Toggle realtime speed monitoring</string>
+
+    <!-- Permissions -->
+    <string name="perm_notification_title">Enable Notifications</string>
+    <string name="perm_notification_desc">Required to keep realtime speed monitoring active in the background.</string>
+    <string name="perm_overlay_title">Status Bar Overlay</string>
+    <string name="perm_overlay_desc">Allow Display Over Other Apps to show live speed beside the Android clock.</string>
+    <string name="action_grant">Grant</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Realtime Speed Monitor</string>
+    <string name="notif_channel_desc">Shows live internet download and upload speed in the status bar and notification shade.</string>
+    <string name="notif_action_open">Open</string>
+    <string name="notif_action_stop">Stop</string>
+
+    <!-- Speedtest -->
+    <string name="speedtest_title">Speedtest</string>
+    <string name="speedtest_start">Start Test</string>
+    <string name="speedtest_cancel">Cancel</string>
+    <string name="speedtest_retry">Test Again</string>
+    <string name="speedtest_ping">Ping</string>
+    <string name="speedtest_jitter">Jitter</string>
+    <string name="speedtest_download">Download</string>
+    <string name="speedtest_upload">Upload</string>
+    <string name="speedtest_quota">Quota Used</string>
+    <string name="speedtest_history">Recent Tests</string>
+    <string name="speedtest_phase_idle">Ready to test</string>
+    <string name="speedtest_phase_connecting">Checking connection…</string>
+    <string name="speedtest_phase_latency">Measuring ping &amp; jitter…</string>
+    <string name="speedtest_phase_download">Testing download…</string>
+    <string name="speedtest_phase_upload">Testing upload…</string>
+    <string name="speedtest_phase_done">Test complete</string>
+    <string name="speedtest_phase_error">Connection failed</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_daily">Daily</string>
+    <string name="stats_weekly">Weekly</string>
+    <string name="stats_monthly">Monthly</string>
+    <string name="stats_total_usage">Total Usage</string>
+    <string name="stats_activity_chart">Data Activity</string>
+    <string name="stats_speedtest_history">Speedtest History</string>
+    <string name="stats_empty_usage">No traffic recorded yet. Start monitoring to track usage.</string>
+    <string name="stats_empty_tests">No speedtests recorded yet.</string>
+    <string name="stats_clear_history">Clear</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_indicator">Indicator</string>
+    <string name="settings_status_bar">Status bar indicator</string>
+    <string name="settings_status_bar_desc">Show live combined speed beside the system clock</string>
+    <string name="settings_ongoing_notif">Ongoing notification</string>
+    <string name="settings_ongoing_notif_desc">Keep realtime monitoring running in the background</string>
+    <string name="settings_floating_overlay">Floating overlay pill</string>
+    <string name="settings_floating_overlay_desc">Draggable mini speed widget over other apps</string>
+    <string name="settings_section_display">Display</string>
+    <string name="settings_unit">Speed unit</string>
+    <string name="settings_color">Indicator color</string>
+    <string name="settings_interval">Update interval</string>
+    <string name="settings_section_power">Power &amp; Startup</string>
+    <string name="settings_battery_saver">Battery saver mode</string>
+    <string name="settings_battery_saver_desc">Pause polling when screen turns off and slow updates</string>
+    <string name="settings_auto_start">Start on boot</string>
+    <string name="settings_auto_start_desc">Automatically resume monitoring after device restart</string>
+    <string name="settings_battery_opt">Battery optimization</string>
+    <string name="settings_battery_opt_exempt">Unrestricted (Recommended)</string>
+    <string name="settings_battery_opt_restricted">Restricted by system — tap to configure</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">App version</string>
+</resources>
